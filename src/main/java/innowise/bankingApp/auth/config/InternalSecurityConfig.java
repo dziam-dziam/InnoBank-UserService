@@ -26,9 +26,12 @@ public class InternalSecurityConfig {
     public SecurityFilterChain internalSecurityFilterChain(
             HttpSecurity http,
             @Value("${services.internal.auth-password}") String authPassword,
-            @Value("${services.internal.order-password}") String orderPassword
+            @Value("${services.internal.order-password}") String orderPassword,
+            @Value("${services.internal.gateway-password}") String gatewayPassword
     ) throws Exception {
-        if (authPassword.isBlank() || orderPassword.isBlank() || authPassword.equals(orderPassword)) {
+        if (authPassword.isBlank() || orderPassword.isBlank() || gatewayPassword.isBlank()
+                || authPassword.equals(orderPassword)
+                || gatewayPassword.equals(authPassword) || gatewayPassword.equals(orderPassword)) {
             throw new IllegalArgumentException("Configure distinct service passwords");
         }
 
@@ -37,7 +40,9 @@ public class InternalSecurityConfig {
                 User.withUsername("authentication-service")
                         .password(encoder.encode(authPassword)).roles("SERVICE").build(),
                 User.withUsername("order-service")
-                        .password(encoder.encode(orderPassword)).roles("SERVICE").build()
+                        .password(encoder.encode(orderPassword)).roles("SERVICE", "ORDER").build(),
+                User.withUsername("api-gateway")
+                        .password(encoder.encode(gatewayPassword)).roles("GATEWAY").build()
         );
         DaoAuthenticationProvider authentication = new DaoAuthenticationProvider(users);
         authentication.setPasswordEncoder(encoder);
@@ -46,7 +51,10 @@ public class InternalSecurityConfig {
                 .securityMatcher("/internal/**")
                 .authenticationProvider(authentication)
                 .authorizeHttpRequests(authorize -> authorize
+                        .requestMatchers(HttpMethod.GET, "/internal/users/by-email", "/internal/users/{id}/details").hasRole("ORDER")
                         .requestMatchers(HttpMethod.GET, "/internal/users/{id}").hasRole("SERVICE")
+                        .requestMatchers(HttpMethod.POST, "/internal/users").hasRole("GATEWAY")
+                        .requestMatchers(HttpMethod.DELETE, "/internal/users/{id}").hasRole("GATEWAY")
                         .anyRequest().denyAll())
                 .csrf(AbstractHttpConfigurer::disable)
                 .requestCache(AbstractHttpConfigurer::disable)

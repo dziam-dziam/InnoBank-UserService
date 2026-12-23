@@ -9,6 +9,11 @@ public enum ErrorCode {
             "UserEntity with id: %d was not found"
     ),
 
+    USER_NOT_FOUND_BY_EMAIL(
+            "ERR_USER_EMAIL_404",
+            "UserEntity with the given email was not found"
+    ),
+
     PAYMENT_CARD_NOT_FOUND(
             "ERR_CARD_404",
             "Payment card with id: %d was not found"
@@ -44,6 +49,11 @@ public enum ErrorCode {
             "Id cannot be null"
     ),
 
+    EMAIL_REQUIRED(
+            "ERR_EMAIL_REQUIRED",
+            "Email cannot be null"
+    ),
+
     USER_ID_REQUIRED(
             "ERR_USER_ID_REQUIRED",
             "UserEntity id cannot be null"
@@ -76,4 +86,4 @@ public enum ErrorCode {
     public String formatMessage(Object... args) {
         return String.format(message, args);
     }
-}
+}

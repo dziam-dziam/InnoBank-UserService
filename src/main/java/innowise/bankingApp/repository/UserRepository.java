@@ -21,5 +21,7 @@ public interface UserRepository extends JpaRepository<UserEntity, Long>, JpaSpec
     @Query("select u from UserEntity u where u.id = :id")
     Optional<UserEntity> findWithCardsById(@Param("id") Long id);
 
+    Optional<UserEntity> findByEmail(String email);
+
     boolean existsByIdAndActiveTrue(Long id);
 }

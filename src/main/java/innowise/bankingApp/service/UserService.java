@@ -13,6 +13,8 @@ public interface UserService {
 
     ResponseUserDto getUser(Long userId);
 
+    ResponseUserDto getUserByEmail(String email);
+
     Page<ResponseUserDto> getAllUsers(String name, String surname, Pageable pageable);
 
     ResponseUserDto updateUser(Long userId, UpdateUserDto updateUserDto);
