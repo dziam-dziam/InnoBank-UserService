@@ -4,24 +4,14 @@ import lombok.Getter;
 
 public enum ErrorCode {
 
-    ITEM_NOT_FOUND(
-            "ERR_ITEM_404",
-            "ItemEntity with id: %d was not found"
-    ),
-
-    ORDER_NOT_FOUND(
-            "ERR_ORDER_404",
-            "OrderEntity with id: %d was not found"
-    ),
-
-    ITEM_IN_USE(
-            "ERR_ITEM_IN_USE",
-            "ItemEntity with id: %d is used in an order and cannot be deleted"
-    ),
-
     USER_NOT_FOUND(
             "ERR_USER_404",
             "UserEntity with id: %d was not found"
+    ),
+
+    USER_NOT_FOUND_BY_EMAIL(
+            "ERR_USER_EMAIL_404",
+            "UserEntity with the given email was not found"
     ),
 
     PAYMENT_CARD_NOT_FOUND(
@@ -59,6 +49,11 @@ public enum ErrorCode {
             "Id cannot be null"
     ),
 
+    EMAIL_REQUIRED(
+            "ERR_EMAIL_REQUIRED",
+            "Email cannot be null"
+    ),
+
     USER_ID_REQUIRED(
             "ERR_USER_ID_REQUIRED",
             "UserEntity id cannot be null"
@@ -91,4 +86,4 @@ public enum ErrorCode {
     public String formatMessage(Object... args) {
         return String.format(message, args);
     }
-}
+}

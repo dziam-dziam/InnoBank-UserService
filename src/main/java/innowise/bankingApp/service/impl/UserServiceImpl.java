@@ -3,6 +3,7 @@ package innowise.bankingApp.service.impl;
 import innowise.bankingApp.exception.ErrorCode;
 import innowise.bankingApp.exception.UserAlreadyActiveException;
 import innowise.bankingApp.exception.UserAlreadyDeactivatedException;
+import innowise.bankingApp.exception.UserNotFoundByEmailException;
 import innowise.bankingApp.exception.UserNotFoundByIdException;
 import innowise.bankingApp.mapper.PaymentCardMapper;
 import innowise.bankingApp.mapper.UserMapper;
@@ -41,6 +42,12 @@ public class UserServiceImpl implements UserService {
         validateIfNotNull(userId, ErrorCode.ID_REQUIRED);
 
         return getUserAndReturnResponseDto(userId);
+    }
+
+    public ResponseUserDto getUserByEmail(String email) {
+        validateIfNotNull(email, ErrorCode.EMAIL_REQUIRED);
+
+        return userRepository.findByEmail(email).map(userMapper::toDto).orElseThrow(UserNotFoundByEmailException::new);
     }
 
     @Transactional(readOnly = true)

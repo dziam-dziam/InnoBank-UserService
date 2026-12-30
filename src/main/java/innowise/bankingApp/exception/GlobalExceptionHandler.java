@@ -12,8 +12,8 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 @RestControllerAdvice
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
-    @ExceptionHandler(UserNotFoundByIdException.class)
-    public ProblemDetail handleUserNotFound(UserNotFoundByIdException exception) {
+    @ExceptionHandler({UserNotFoundByIdException.class, UserNotFoundByEmailException.class})
+    public ProblemDetail handleUserNotFound(RuntimeException exception) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, exception.getMessage());
     }
 
@@ -47,36 +47,6 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, exception.getMessage());
     }
 
-    @ExceptionHandler(ItemNotFoundByIdException.class)
-    public ProblemDetail handleItemNotFound(
-            ItemNotFoundByIdException exception
-    ) {
-        return ProblemDetail.forStatusAndDetail(
-                HttpStatus.NOT_FOUND,
-                exception.getMessage()
-        );
-    }
-
-    @ExceptionHandler(OrderNotFoundByIdException.class)
-    public ProblemDetail handleOrderNotFound(
-            OrderNotFoundByIdException exception
-    ) {
-        return ProblemDetail.forStatusAndDetail(
-                HttpStatus.NOT_FOUND,
-                exception.getMessage()
-        );
-    }
-
-    @ExceptionHandler(ItemInUseException.class)
-    public ProblemDetail handleItemInUse(
-            ItemInUseException exception
-    ) {
-        return ProblemDetail.forStatusAndDetail(
-                HttpStatus.CONFLICT,
-                exception.getMessage()
-        );
-    }
-
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ProblemDetail handleDataConflict(
             DataIntegrityViolationException exception
@@ -100,4 +70,4 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                 "Invalid request or sort property"
         );
     }
-}
+}

@@ -3,6 +3,7 @@ package innowise.bankingApp.service;
 import innowise.bankingApp.exception.ErrorCode;
 import innowise.bankingApp.exception.UserAlreadyActiveException;
 import innowise.bankingApp.exception.UserAlreadyDeactivatedException;
+import innowise.bankingApp.exception.UserNotFoundByEmailException;
 import innowise.bankingApp.exception.UserNotFoundByIdException;
 import innowise.bankingApp.mapper.PaymentCardMapper;
 import innowise.bankingApp.mapper.UserMapper;
@@ -155,6 +156,47 @@ class UserServiceImplTest {
         //then
         assertEquals(ErrorCode.USER_NOT_FOUND.formatMessage(userId), exception.getMessage());
         verify(userRepository).findById(userId);
+        verifyNoInteractions(userMapper, paymentCardMapper);
+    }
+
+    @Test
+    void shouldGetUserByEmail() {
+        //given
+        String email = "jan@example.com";
+        UserEntity userEntity = new UserEntity();
+        ResponseUserDto expectedResponse = new ResponseUserDto(1L, "Jan", "Kowalski", LocalDate.of(1990, 5, 20), email, true);
+        when(userRepository.findByEmail(email)).thenReturn(Optional.of(userEntity));
+        when(userMapper.toDto(userEntity)).thenReturn(expectedResponse);
+
+        //when
+        ResponseUserDto result = userService.getUserByEmail(email);
+
+        //then
+        assertSame(expectedResponse, result);
+    }
+
+    @Test
+    void shouldNotGetUserByEmailWhenEmailIsNull() {
+        //when
+        IllegalArgumentException exception = assertThrows(
+                IllegalArgumentException.class, () -> userService.getUserByEmail(null)
+        );
+
+        //then
+        assertEquals(ErrorCode.EMAIL_REQUIRED.formatMessage(), exception.getMessage());
+        verifyNoInteractions(userRepository, userMapper, paymentCardMapper);
+    }
+
+    @Test
+    void shouldNotGetUserByEmailWhenUserDoesNotExist() {
+        //given
+        String email = "nobody@example.com";
+        when(userRepository.findByEmail(email)).thenReturn(Optional.empty());
+
+        //when
+        assertThrows(UserNotFoundByEmailException.class, () -> userService.getUserByEmail(email));
+
+        //then
         verifyNoInteractions(userMapper, paymentCardMapper);
     }
 
